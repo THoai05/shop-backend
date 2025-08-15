@@ -16,8 +16,8 @@ class OrdersTableSeeder extends Seeder
         $user = User::where('username', 'user1')->first();
 
         // Lấy 2 account đã tạo
-        $account1 = Account::where('game_type', 'League of Legends')->first();
-        $account2 = Account::where('game_type', 'Valorant')->first();
+        $account1 = Account::where('game_id', 1)->first();
+        $account2 = Account::where('game_id', 2)->first();
 
         $totalPrice = $account1->price + $account2->price;
 

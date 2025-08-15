@@ -9,11 +9,31 @@ class Account extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'game_type',
-        'rank',
-        'skin',
+        'game_id',
+        'username',
+        'password',
+        'register_type',
         'price',
-        'description',
         'status',
     ];
+
+    public function game()
+    {
+        return $this->belongsTo(Game::class);
+    }
+
+    public function attributes()
+    {
+        return $this->hasMany(AccountAttribute::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(AccountImage::class);
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 }

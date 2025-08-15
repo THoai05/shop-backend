@@ -19,4 +19,8 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Account::class);
     }
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
 }

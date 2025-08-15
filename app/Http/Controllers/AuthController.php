@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use App\Models\User;
 use Symfony\Contracts\Service\Attribute\Required;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -38,7 +39,7 @@ class AuthController extends Controller
             'message' => 'Người dùng đăng ký thành công',
             'user' => $user,
             'token' => $token
-        ], 201);
+        ], 201)->cookie('token', $token, 60, '/', null, true, true);
     }
 
     //admin dang ky
@@ -78,29 +79,27 @@ class AuthController extends Controller
     //đăng nhập
     public function login(Request $request)
     {
-        $validated = $request->validate([
+        $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('username', $validated['username'])->first();
-
-        if (!$user || !Hash::check($validated['password'], $user->password)) {
-            return response()->json(['message' => 'Sai tên đăng nhập hoặc mật khẩu'], 401);
+        if (!Auth::attempt($credentials)) {
+            return response()->json([
+                'message' => 'Sai tên đăng nhập hoặc mật khẩu.',
+            ], 401);
         }
-
-        //xóa token cũ ( nếu muốn tránh login trùng)
-        $user->tokens()->delete();
-
-        //tao token moi
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'message' => 'Login thành công',
+            'message' => 'Đăng nhập thành công',
             'user' => $user,
             'token' => $token
-        ], 200);
+        ])->cookie('token', $token, 60, '/', null, true, true, false, 'Strict');
     }
+
 
     //logout
     public function logout(Request $request)

@@ -4,48 +4,45 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AccountController extends Controller
 {
     //
-
     public function index()
     {
-        $accounts = Account::all();
-        return response()->json($accounts);
+        try {
+            $accounts = Account::with(['game', 'attributes', 'images'])->get();
+            return response()->json($accounts);
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['error' => 'Internal Server Error'], 500);
+        }
     }
+
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'game_type' => 'required|string',
-            'rank' => 'nullable|string',
-            'skin' => 'nullable|string',
+            'game_id' => 'required|integer|exists:games,id',
+            'username' => 'required|string',
+            'password' => 'required|string',
+            'register_type' => 'required|string',
             'price' => 'required|numeric',
-            'description' => 'nullable|string',
             'status' => 'in:available,sold',
         ]);
 
-        $account = Account::create($validated);
-
-        return response()->json($account, 201);
+        return Account::create($validated);
     }
 
     public function show($id)
     {
-        $account = Account::find($id);
-        if (!$account) {
-            return response()->json(['message' => 'Không tìm thấy tài khoản'], 404);
-        }
-        return response()->json($account);
+        return Account::findorFail($id);
     }
 
     public function update(Request $request, $id)
     {
-        $account = Account::find($id);
-        if (!$account) {
-            return response()->json(['message' => 'Không tìm thấy tài khoản'], 404);
-        }
+        $account = Account::findOrFail($id);
 
         $validated = $request->validate([
             'game_type' => 'sometimes|required|string',
@@ -58,15 +55,12 @@ class AccountController extends Controller
 
         $account->update($validated);
 
-        return response()->json($account);
+        return $account;
     }
 
     public function destroy($id)
     {
-        $account = Account::find($id);
-        if (!$account) {
-            return response()->json(['message' => 'Không tìm thấy tài khoản'], 404);
-        }
+        $account = Account::findOrFail($id);
 
         $account->delete();
 

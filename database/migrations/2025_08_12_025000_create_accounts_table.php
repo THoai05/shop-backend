@@ -15,11 +15,11 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
-            $table->string('game_type');
-            $table->string('rank')->nullable();
-            $table->string('skin')->nullable();
+            $table->foreignId('game_id')->constrained('games')->onDelete('cascade');
+            $table->string('username');
+            $table->string('password');
+            $table->string('register_type');
             $table->decimal('price', 10, 2);
-            $table->text('description')->nullable();
             $table->enum('status', ['available', 'sold'])->default('available');
             $table->timestamps();
         });

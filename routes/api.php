@@ -6,6 +6,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\GameController;
+use App\Http\Controllers\AccountAttributeController;
+use App\Http\Controllers\AccountImageController;
 
 
 /*
@@ -22,7 +25,10 @@ use App\Http\Controllers\AccountController;
 Route::middleware('auth:sanctum')->group(function () {
     //Accounts(admin)
     Route::middleware('role:admin')->group(function () {
+        Route::apiResource('games', GameController::class);
         Route::apiResource('accounts', AccountController::class);
+        Route::apiResource('account-attributes', AccountAttributeController::class);
+        Route::apiResource('account-images', AccountImageController::class);
         Route::post('/admin/register', [AuthController::class, 'adminRegister']);
     });
 
