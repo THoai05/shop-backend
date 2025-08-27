@@ -12,10 +12,24 @@ class GameController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         //
-        return Game::all();
+        $query = Game::query();
+
+        if ($request->name) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+        if ($request->slug) {
+            $query->where('slug', 'like', '%' . $request->slug . '%');
+        }
+
+
+        if ($request->start_date && $request->end_date) {
+            $query->whereBetween('created_at', [$request->start_date, $request->end_date]);
+        }
+
+        return $query->get();
     }
 
     /**
@@ -31,6 +45,7 @@ class GameController extends Controller
             'name' => 'required|string',
             'slug' => 'required|string|unique:games,slug',
             'description' => 'nullable|string',
+            'image' => 'required|string|unique:games,image',
         ]);
 
         return Game::create($validated);
@@ -57,17 +72,23 @@ class GameController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
         $game = Game::findOrFail($id);
+
         $validated = $request->validate([
-            'name' => 'something|string',
-            'slug' => 'something|string|unique:games,slug' . $id,
+            'name' => 'nullable|string',
+            'slug' => 'nullable|string|unique:games,slug,' . $id,
             'description' => 'nullable|string',
         ]);
 
         $game->update($validated);
-        return $game;
+
+        return response()->json([
+            'status' => 201,
+            'message' => 'Game updated successfully',
+            'data' => $game
+        ]);
     }
+
 
     /**
      * Remove the specified resource from storage.

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\client;
 
+use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -11,6 +12,10 @@ use Illuminate\Support\Facades\DB;
 class OrderController extends Controller
 {
     //
+    public function index()
+    {
+        return Order::all();
+    }
     public function store(Request $request)
     {
         $validated = $request->validate([

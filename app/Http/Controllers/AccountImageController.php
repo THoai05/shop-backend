@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\AccountResource;
 use App\Models\Account;
 use App\Models\AccountImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AccountImageController extends Controller
 {
@@ -15,8 +17,16 @@ class AccountImageController extends Controller
      */
     public function index()
     {
-        //
-        return AccountImage::all();
+        return AccountResource::collection(
+            Account::with(['images', 'attributes', 'game'])->get()
+        );
+    }
+
+    public function show($id)
+    {
+        return new AccountResource(
+            Account::with(['images', 'attributes', 'game'])->findOrFail($id)
+        );
     }
 
     /**
@@ -27,15 +37,26 @@ class AccountImageController extends Controller
      */
     public function store(Request $request)
     {
-        //
         $validated = $request->validate([
-            'account_id' => 'required|integer|axists:accounts,id',
-            'image_path' => 'required|string|unique:account_images,image_path',
-            'caption' => 'nullable|string'
+            'account_id' => 'required|integer|exists:accounts,id',
+            'image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            'caption' => 'nullable|string',
         ]);
 
-        return AccountImage::create($validated);
+        // Lưu file vào storage/app/public/accounts
+        $path = $request->file('image')->store('accounts', 'public');
+
+        $image = AccountImage::create([
+            'account_id' => $validated['account_id'],
+            'image_path' => $path, // chỉ lưu đường dẫn
+            'caption' => $validated['caption'] ?? null,
+        ]);
+
+        $image->image_path = Storage::url($image->image_path);
+
+        return response()->json($image);
     }
+
 
     /**
      * Display the specified resource.
@@ -43,11 +64,6 @@ class AccountImageController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
-    {
-        //
-    }
-
     /**
      * Update the specified resource in storage.
      *
@@ -68,10 +84,15 @@ class AccountImageController extends Controller
      */
     public function destroy($id)
     {
-        //
-        $attribute = AccountImage::findOrFail($id);
-        $attribute->delete();
+        $image = AccountImage::findOrFail($id);
 
-        return response()->json(['message' => 'Attribute deleted']);
+        // Nếu muốn xóa luôn file khỏi storage:
+        if (Storage::disk('public')->exists($image->image_path)) {
+            Storage::disk('public')->delete($image->image_path);
+        }
+
+        $image->delete();
+
+        return response()->json(['message' => 'Image deleted']);
     }
 }

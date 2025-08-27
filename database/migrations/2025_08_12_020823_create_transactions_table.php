@@ -13,13 +13,13 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('payments', function (Blueprint $table) {
+        Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
-            $table->string('payment_method');
-            $table->decimal('amount', 10, 2);
+            $table->foreignId('wallet_id')->constrained('wallets')->onDelete('cascade');
+            $table->decimal('amount', 12, 2);
+            $table->enum('type', ['deposit', 'withdraw', 'purchase', 'minigame']);
             $table->enum('status', ['pending', 'success', 'failed'])->default('pending');
-            $table->string('transaction_id')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
@@ -31,6 +31,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('payments');
+        Schema::dropIfExists('transactions');
     }
 };

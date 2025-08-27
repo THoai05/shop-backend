@@ -1,24 +1,41 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-class AccountController extends Controller
+class AdminAccountController extends Controller
 {
     //
-    public function index()
+    public function index(Request $request)
     {
-        try {
-            $accounts = Account::with(['game', 'attributes', 'images'])->get();
-            return response()->json($accounts);
-        } catch (\Exception $e) {
-            Log::error($e->getMessage());
-            return response()->json(['error' => 'Internal Server Error'], 500);
+        $query = Account::query();
+
+        if ($request->username) {
+            $query->where('username', 'like', '%' . $request->username . '%');
         }
+        if ($request->register_type) {
+            $query->where('register_type', 'like', '%' . $request->register_type . '%');
+        }
+
+        if ($request->status) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->start_date && $request->end_date) {
+            $query->whereBetween('created_at', [$request->start_date, $request->end_date]);
+        }
+
+        if ($request->price_min && $request->price_max) {
+            $query->whereBetween('price', [$request->price_min, $request->price_max]);
+        }
+
+        return $query->get();
     }
+
 
 
     public function store(Request $request)
@@ -45,11 +62,11 @@ class AccountController extends Controller
         $account = Account::findOrFail($id);
 
         $validated = $request->validate([
-            'game_type' => 'sometimes|required|string',
-            'rank' => 'nullable|string',
-            'skin' => 'nullable|string',
+            'game_id' => 'sometimes|required|integer|exists:games,id',
+            'username' => 'sometimes|required|string',
+            'password' => 'sometimes|required|string',
+            'register_type' => 'sometimes|required|string',
             'price' => 'sometimes|required|numeric',
-            'description' => 'nullable|string',
             'status' => 'nullable|in:available,sold',
         ]);
 

@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             OrdersTableSeeder::class,  // Gồm luôn order_items tạo trong này
             PaymentsTableSeeder::class,
             AccountAttributesTableSeeder::class,
-            AccountImagesTableSeeder::class
+            AccountImagesTableSeeder::class,
         ]);
     }
 }

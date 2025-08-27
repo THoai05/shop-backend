@@ -3,44 +3,52 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\User;
-use App\Models\Account;
 
 class OrdersTableSeeder extends Seeder
 {
     public function run()
     {
-        // Lấy user đã có sẵn
-        $user = User::where('username', 'user1')->first();
+        $now = Carbon::now();
 
-        // Lấy 2 account đã tạo
-        $account1 = Account::where('game_id', 1)->first();
-        $account2 = Account::where('game_id', 2)->first();
+        // giả sử có 10 user (id 1 -> 10)
+        foreach (range(1, 10) as $userId) {
+            $orderId = DB::table('orders')->insertGetId([
+                'user_id'    => $userId,
+                'total_price' => rand(50000, 500000),
+                'status'     => 'completed',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
 
-        $totalPrice = $account1->price + $account2->price;
+            // mỗi user có thêm 1 đơn hàng khác
+            DB::table('orders')->insert([
+                'user_id'    => $userId,
+                'total_price' => rand(50000, 500000),
+                'status'     => 'pending',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
-        // Tạo order
-        $order = Order::create([
-            'user_id' => $user->id,
-            'total_price' => $totalPrice,
-            'status' => 'pending',
-        ]);
+        $orders = DB::table('orders')->get();
 
-        // Tạo order items
-        OrderItem::create([
-            'order_id' => $order->id,
-            'account_id' => $account1->id,
-            'quantity' => 1,
-            'price' => $account1->price,
-        ]);
+        foreach ($orders as $order) {
+            // mỗi order có 2-3 sản phẩm
+            $itemsCount = rand(2, 3);
 
-        OrderItem::create([
-            'order_id' => $order->id,
-            'account_id' => $account2->id,
-            'quantity' => 1,
-            'price' => $account2->price,
-        ]);
+            for ($i = 1; $i <= $itemsCount; $i++) {
+                DB::table('order_items')->insert([
+                    'order_id'   => $order->id,
+                    'account_id' => rand(1, 2), // giả sử có 10 sản phẩm
+                    'quantity'   => rand(1, 5),
+                    'price'      => rand(10000, 200000),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        }
     }
 }

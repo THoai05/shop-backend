@@ -3,25 +3,26 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Payment;
-use App\Models\Order;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class PaymentsTableSeeder extends Seeder
 {
     public function run()
     {
+        $now = Carbon::now();
 
+        $orders = DB::table('orders')->get();
 
-        // Lấy order đã tạo
-        $order = Order::first();
-
-        if ($order) {
-            Payment::create([
-                'order_id' => $order->id,
-                'payment_method' => 'Credit Card',
-                'amount' => $order->total_price,
-                'status' => 'pending',
-                'transaction_id' => 'TX123456789',
+        foreach ($orders as $order) {
+            DB::table('payments')->insert([
+                'order_id'   => $order->id,
+                'method'     => 'momo',
+                'amount'     => $order->total_price,
+                'status'     => $order->status === 'completed' ? 'paid' : 'unpaid',
+                'transaction_id' => 'asdasd',
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
         }
     }

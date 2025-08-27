@@ -13,14 +13,13 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('accounts', function (Blueprint $table) {
+        Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('game_id')->constrained('games')->onDelete('cascade');
-            $table->string('username');
-            $table->string('password');
-            $table->string('register_type');
-            $table->decimal('price', 10, 2);
-            $table->enum('status', ['available', 'sold'])->default('available');
+            $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
+            $table->enum('method', ['momo', 'banking', 'card', 'wallet']);
+            $table->decimal('amount', 12, 2);
+            $table->enum('status', ['paid', 'unpaid'])->default('unpaid');
+            $table->string('transaction_id')->nullable();
             $table->timestamps();
         });
     }
@@ -32,6 +31,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('accounts');
+        Schema::dropIfExists('payments');
     }
 };
